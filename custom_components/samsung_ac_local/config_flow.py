@@ -6,12 +6,6 @@ from homeassistant.helpers import config_validation as vol
 
 from .const import DOMAIN
 
-CONFIG_FLOW_DATA = {
-    "host": str,
-    "cert_path": str,
-    "key_path": str,
-}
-
 class SamsungACLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Samsung AC Local."""
 
@@ -30,7 +24,7 @@ class SamsungACLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required("host"): str,
             vol.Required("cert_path"): str,
             vol.Required("key_path"): str,
-        }).schema
+        })
 
         return self.async_show_form(
             step_id="user", data=data, errors=errors

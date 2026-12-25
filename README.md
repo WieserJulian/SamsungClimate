@@ -1,8 +1,8 @@
 # Samsung AC Local for Home Assistant
  
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
-[![Validate](https://github.com/WieserJulian/-HA-Technische-Alternative/actions/workflows/validate.yml/badge.svg)](https://github.com/WieserJulian/-HA-Technische-Alternative/actions/workflows/validate.yml)
-[![Tests](https://github.com/WieserJulian/-HA-Technische-Alternative/actions/workflows/tests.yml/badge.svg)](https://github.com/WieserJulian/-HA-Technische-Alternative/actions/workflows/tests.yml)
+[![Validate](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml)
+[![Tests](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
  
 Custom integration (domain `samsung_ac_local`) for **Samsung Air Conditioners** (local control via CoAP/DTLS).
@@ -13,7 +13,7 @@ It is developed to communicate with Samsung AC units that expose a local CoAP in
 - [Features](#features)
 - [Installation](#installation)
 - [Setup](#setup)
-- [Devices and entities](#devices-and-entities)
+- [Devices and entities](#devices-intities)
 - [How it works](#how-it-works)
 - [Development](#development)
  
@@ -24,7 +24,7 @@ It is developed to communicate with Samsung AC units that expose a local CoAP in
 | **Local Control** | Send HVAC mode and temperature commands directly over your LAN. |
 | **State Sync** | The integration monitors the device state and updates Home Assistant automatically. |
 | **Secure** | Uses DTLS (Datagram Transport Layer Security) to ensure all communication is encrypted. |
-| **Discovery** | Automatically discovers the proper secure port on the device. |
+| **Discovery** | Automatically discovers the proper secure CoAP port on the device. |
  
 > **Warning: you are changing the settings of a real device.**
 > Every command sent via the integration is a live instruction. A wrong command or setting can affect
@@ -35,8 +35,8 @@ It is developed to communicate with Samsung AC units that expose a local CoAP in
 ### HACS (custom repository)
  
 1. Open **HACS** in Home Assistant.
-2. Three dots (top right), **Custom repositories**.
-3. Repository: `https://github.com/WieserJulian/samsung`, Type: **Integration**, **Add**.
+2. Three dots (top and right), **Custom repositories**.
+3. Repository: `https://github.com/WieserJulian/SamsungClimate`, Type: **Integration**, **Add**.
 4. Search for **Samsung AC Local** in HACS, open it, **Download**.
 5. **Restart Home Assistant.**
 6. Continue with [Setup](#setup).
@@ -50,7 +50,7 @@ Requires Home Assistant 2025.1.0 or newer. No extra Python packages are needed.
  
 ## Setup
  
-**Settings, Devices & services, Add integration, "Samsung AC Local".**
+**Settings, Devices & services, Add integration, \"Samsung AC Local\".**
  
 | Field | Value |
 |-------|-------|
@@ -71,6 +71,7 @@ Requires Home Assistant 2025.1.0 or newer. No extra Python packages are needed.
 | Device | Example | Contains |
 |--------|---------|----------|
 | **Samsung AC** | `Samsung AC` | Temperature, HVAC mode, and other properties exposed by the device. |
+|--------|---------|----------|
  
 ### Real entity ids
  
