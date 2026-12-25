@@ -1,7 +1,7 @@
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 from custom_components.samsung_ac_local.api import SamsungACClient
-from custom_components.samsung_ac_local.const import URI_PROPERTY
+
 
 @pytest.mark.asyncio
 async def test_get_resource_success():
@@ -22,12 +22,12 @@ async def test_get_resource_success():
 async def test_get_resource_failure():
     """Test getting a resource failure."""
     mock_context = AsyncMock()
-    mock_context.request.side_effect = Exception("Network error")
+    mock_context.request.side_effect = RuntimeError("Network error")
 
     client = SamsungACClient("192.168.1.100", 49154)
     client.context = mock_context
 
-    with pytest.raises(Exception) as excinfo:
+    with pytest.raises(RuntimeError) as excinfo:
         await client.get_resource("/device/0/properties")
     assert "Network error" in str(excinfo.value)
 
@@ -47,10 +47,10 @@ async def test_put_resource_success():
 async def test_put_resource_failure():
     """Test putting a resource failure."""
     mock_context = AsyncMock()
-    mock_context.request.side_effect = Exception("Failure")
+    mock_context.request.side_effect = RuntimeError("Failure")
 
     client = SamsungACClient("192.168.1.100", 49154)
     client.context = mock_context
 
-    with pytest.raises(Exception):
+    with pytest.raises(RuntimeError):
         await client.put_resource("/device/0/properties/target_temperature", b'{"target_temperature": 25}')

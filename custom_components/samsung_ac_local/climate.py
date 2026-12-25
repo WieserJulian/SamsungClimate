@@ -1,6 +1,8 @@
 """Climate entity for Samsung AC Local."""
 
 import logging
+from homeassistant.components.climate import ClimateEntity
+from typing import Any
 from homeassistant.const import (
     STATE_OFF,
     DEVICE_CLASS_AC,
