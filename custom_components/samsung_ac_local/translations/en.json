@@ -6,27 +6,31 @@
         "description": "Connect to your Samsung AC on the local network. The connection is verified with a live DTLS handshake before anything is saved.",
         "data": {
           "host": "Host",
-          "host_description": "IP address of the Samsung AC on your local network.",
+          "host_description": "IP address of the Samsung AC on your local network. Leave blank to search the network automatically.",
           "port": "Port",
           "port_description": "CoAP-over-DTLS port of the AC (default 49154).",
           "cert_path": "Client certificate",
-          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory.",
+          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory. Leave blank to generate one automatically.",
           "key_path": "Client key",
-          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory."
+          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory. Leave blank to generate one automatically."
         }
+      },
+      "pick_device": {
+        "title": "Select your Samsung AC",
+        "description": "Found {count} Samsung air conditioners on the network. Pick the one to connect to."
       },
       "reauth_confirm": {
         "title": "Reauthenticate Samsung AC",
         "description": "Update the connection details for your Samsung AC.",
         "data": {
           "host": "Host",
-          "host_description": "IP address of the Samsung AC on your local network.",
+          "host_description": "IP address of the Samsung AC on your local network. Leave blank to search the network automatically.",
           "port": "Port",
           "port_description": "CoAP-over-DTLS port of the AC (default 49154).",
           "cert_path": "Client certificate",
-          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory.",
+          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory. Leave blank to generate one automatically.",
           "key_path": "Client key",
-          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory."
+          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory. Leave blank to generate one automatically."
         }
       }
     },
@@ -35,7 +39,9 @@
       "reauth_successful": "Reauthentication was successful."
     },
     "error": {
-      "cannot_connect": "Failed to connect. Check the host, port, certificate and key, and that the AC is powered on and on the same network."
+      "cannot_connect": "Failed to connect. Check the host, port, certificate and key, and that the AC is powered on and on the same network.",
+      "no_devices_found": "No Samsung air conditioner answered the discovery request. Enter the IP address of the AC manually.",
+      "cert_key_mismatch": "Provide both the client certificate and the key, or leave both blank to generate them automatically."
     }
   }
 }

@@ -16,11 +16,18 @@ CONNECT_TIMEOUT = 10.0
 REQUEST_TIMEOUT = 8.0
 UPDATE_INTERVAL_SECONDS = 30
 
+# OCF multicast discovery (plaintext CoAP) used to auto-detect the AC.
+DISCOVERY_GROUP = "224.0.1.187"
+DISCOVERY_PORT = 5683
+DISCOVERY_TIMEOUT = 3.0
+AC_RESOURCE_TYPE = "oic.d.airconditioner"
+
 # CoAP codes treated as success: 2.04 Changed (writes) and 2.05 Content (reads).
 SUCCESS_CODES = (68, 69)
 
 # Resource paths of the Samsung vendor data model (prefix "x.com.samsung.da.").
 PATH_DEVICE = "/oic/d"
+PATH_DIRECTORY = "/oic/res"
 PATH_POWER = "/power/vs/0"
 PATH_MODE = "/mode/vs/0"
 PATH_PRESET = "/mode/convenient/vs/0"

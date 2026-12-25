@@ -8,7 +8,7 @@ Implement fully local control of the Samsung Air Conditioner (`192.168.1.125`) v
 - **Device Type:** `oic.d.airconditioner` (Samsung `AR50F24C1AHNEU`, "Samsung Room A/C")
 - **Authentication Method:** OCF DTLS using a specific "Samsung Cloud Server" identity.
 - **Bypass Key:** A client certificate containing the UUID `ab0b0ac4-aae9-4958-a04d-8ec36fe1b2f9` in the Subject DN (CN/OU/SAN) is trusted by the device's factory ACL.
-- **Implementation:** Phase 1–3 complete, shipped as **v0.2.0** (`custom_components/samsung_ac_local/`).
+- **Implementation:** Phase 1–4 complete, shipped as **v0.3.0** (`custom_components/samsung_ac_local/`).
 
 ## 📋 Phased Implementation Plan
 
@@ -40,7 +40,21 @@ Implement fully local control of the Samsung Air Conditioner (`192.168.1.125`) v
 - [x] **Integration Testing:** verified against the real AC (reads of all resources, no-op writes
       answered `2.04` "unchanged", real fan change 3→2→3 with readback); 76 unit tests at 100% coverage.
 
-### Phase 4: Optimization & Deployment — 🔜 next
+### Phase 4: Zero-Configuration Setup — ✅ done (v0.3.0)
+- [x] **Network Auto-Detection:** blank host triggers OCF multicast discovery (`GET /oic/res` to
+      `224.0.1.187:5683` from every local interface). Multicast replies are only a detection signal
+      (Samsung firmware truncates them at 1024 bytes); each candidate is read unicast for the full
+      directory (device UUID, DTLS port, `oic.d.airconditioner` check) and identity (`/oic/d`).
+      One hit connects directly, several show a picker, none re-shows the form.
+      Live-verified: finds the AC in ~3 s, filters non-AC LAN responders.
+- [x] **Auto-Generated Credentials:** blank cert/key fields generate the bypass certificate in
+      memory at setup (`certs.py`, RSA 2048 / SHA-256 / 10 years, Samsung DN+SAN identity).
+      `resolve_credentials()` reads given files or generates; half-filled pairs are rejected in the
+      form. Live-verified: DTLS handshake + resource read with generated credentials.
+- [x] **Config Flow Polish:** all fields optional, whitespace stripped, reauth shares the same
+      logic (including discovery); 135 unit tests at 100% line coverage.
+
+### Phase 5: Optimization & Deployment — 🔜 next
 - [ ] **Resilience:** exponential backoff for reconnections if the device goes offline
       (HA's `ConfigEntryNotReady` retry already covers basic cases).
 - [ ] **Deployment:** move the `custom_component` to the permanent Home Assistant configuration directory.

@@ -105,6 +105,23 @@ async def test_async_setup_entry_default_port(monkeypatch, tmp_path):
     connect.assert_awaited_once_with("192.168.1.125", 49154, "CERT", "KEY")
 
 
+async def test_async_setup_entry_generates_credentials(monkeypatch, tmp_path):
+    """Test entries without cert/key paths generate credentials in memory."""
+    hass = _make_hass(tmp_path)
+    resolve = MagicMock(return_value=("GEN_CERT", "GEN_KEY"))
+    monkeypatch.setattr(integration, "resolve_credentials", resolve)
+    connect = AsyncMock(return_value=(MagicMock(), 49154))
+    monkeypatch.setattr(integration, "connect_ac", connect)
+    entry = _make_entry()
+    del entry.data["cert_path"]
+    del entry.data["key_path"]
+
+    assert await async_setup_entry(hass, entry) is True
+
+    resolve.assert_called_once_with(None, None)
+    connect.assert_awaited_once_with("192.168.1.125", 49154, "GEN_CERT", "GEN_KEY")
+
+
 async def test_async_unload_entry(tmp_path):
     """Test that unloading removes the client and closes it."""
     hass = _make_hass(tmp_path)

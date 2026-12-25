@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryNotReady
 from homeassistant.core import HomeAssistant
 
-from .api import SamsungACClient, SamsungACError, connect_ac, read_pem_file
+from .api import SamsungACClient, SamsungACError, connect_ac
+from .certs import resolve_credentials
 from .const import (
     CONF_CERT_PATH,
     CONF_HOST,
@@ -25,12 +25,13 @@ PLATFORMS = ["climate"]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Samsung AC Local from a config entry."""
-    cert_path = hass.config.path(entry.data[CONF_CERT_PATH])
-    key_path = hass.config.path(entry.data[CONF_KEY_PATH])
+    cert_rel = entry.data.get(CONF_CERT_PATH)
+    key_rel = entry.data.get(CONF_KEY_PATH)
+    cert_path = hass.config.path(cert_rel) if cert_rel else None
+    key_path = hass.config.path(key_rel) if key_rel else None
     try:
-        cert_pem, key_pem = await asyncio.gather(
-            hass.async_add_executor_job(read_pem_file, cert_path),
-            hass.async_add_executor_job(read_pem_file, key_path),
+        cert_pem, key_pem = await hass.async_add_executor_job(
+            resolve_credentials, cert_path, key_path
         )
         client, _port = await connect_ac(
             entry.data[CONF_HOST],
