@@ -3,7 +3,7 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml)
 [![Tests](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml)
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)
  
 Custom integration (domain `samsung_ac_local`) for **Samsung Air Conditioners** (local control via CoAP/DTLS).
 Everything is **local** (HTTP/CoAP in your LAN, no cloud).

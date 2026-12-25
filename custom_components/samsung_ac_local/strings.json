@@ -1,5 +1,25 @@
 {
   "config": {
+    "step": {
+      "user": {
+        "title": "Samsung AC Local",
+        "description": "Connect to your Samsung AC on the local network.",
+        "data": {
+          "host": "Host (IP address of the AC)",
+          "cert_path": "Client certificate (path to PEM file)",
+          "key_path": "Client key (path to PEM file)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Samsung AC",
+        "description": "Update the connection details for your Samsung AC.",
+        "data": {
+          "host": "Host (IP address of the AC)",
+          "cert_path": "Client certificate (path to PEM file)",
+          "key_path": "Client key (path to PEM file)"
+        }
+      }
+    },
     "abort": {
       "reauth_successful": "Reauthentication was successful."
     }
