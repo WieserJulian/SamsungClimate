@@ -1,6 +1,9 @@
 pytest
 pytest-asyncio
 pytest-cov
-aiohttp
 aiocoap
-homeassistant
+# Pinned: the latest Home Assistant supporting Python 3.12 (CI runner).
+# Unpinned installs caused pip resolver backtracking (bare aiohttp pulled
+# yarl>=1.25 while HA pins yarl==1.18.3), ending in source builds of old
+# PyYAML that fail with Cython 3.
+homeassistant==2025.1.4
