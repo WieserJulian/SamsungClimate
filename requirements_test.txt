@@ -1,7 +1,9 @@
 pytest
 pytest-asyncio
 pytest-cov
-aiocoap
+# Local CoAP-over-DTLS transport for Samsung SmartThings appliances.
+smartthings-local>=0.1.29
+cbor2>=5.6
 # Pinned: the latest Home Assistant supporting Python 3.12 (CI runner).
 # Unpinned installs caused pip resolver backtracking (bare aiohttp pulled
 # yarl>=1.25 while HA pins yarl==1.18.3), ending in source builds of old

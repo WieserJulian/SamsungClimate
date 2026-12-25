@@ -3,25 +3,39 @@
     "step": {
       "user": {
         "title": "Samsung AC Local",
-        "description": "Connect to your Samsung AC on the local network.",
+        "description": "Connect to your Samsung AC on the local network. The connection is verified with a live DTLS handshake before anything is saved.",
         "data": {
-          "host": "Host (IP address of the AC)",
-          "cert_path": "Client certificate (path to PEM file)",
-          "key_path": "Client key (path to PEM file)"
+          "host": "Host",
+          "host_description": "IP address of the Samsung AC on your local network.",
+          "port": "Port",
+          "port_description": "CoAP-over-DTLS port of the AC (default 49154).",
+          "cert_path": "Client certificate",
+          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory.",
+          "key_path": "Client key",
+          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory."
         }
       },
       "reauth_confirm": {
         "title": "Reauthenticate Samsung AC",
         "description": "Update the connection details for your Samsung AC.",
         "data": {
-          "host": "Host (IP address of the AC)",
-          "cert_path": "Client certificate (path to PEM file)",
-          "key_path": "Client key (path to PEM file)"
+          "host": "Host",
+          "host_description": "IP address of the Samsung AC on your local network.",
+          "port": "Port",
+          "port_description": "CoAP-over-DTLS port of the AC (default 49154).",
+          "cert_path": "Client certificate",
+          "cert_path_description": "Path to the client certificate PEM file, relative to the Home Assistant config directory.",
+          "key_path": "Client key",
+          "key_path_description": "Path to the client key PEM file, relative to the Home Assistant config directory."
         }
       }
     },
     "abort": {
+      "already_configured": "This Samsung AC is already configured.",
       "reauth_successful": "Reauthentication was successful."
+    },
+    "error": {
+      "cannot_connect": "Failed to connect. Check the host, port, certificate and key, and that the AC is powered on and on the same network."
     }
   }
 }

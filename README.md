@@ -1,104 +1,114 @@
 # Samsung AC Local for Home Assistant
- 
+
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/validate.yml)
 [![Tests](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml/badge.svg)](https://github.com/WieserJulian/SamsungClimate/actions/workflows/tests.yml)
-![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)
- 
-Custom integration (domain `samsung_ac_local`) for **Samsung Air Conditioners** (local control via CoAP/DTLS).
-Everything is **local** (HTTP/CoAP in your LAN, no cloud).
- 
-It is developed to communicate with Samsung AC units that expose a local CoAP interface (typical for OCF-compliant devices).
- 
+![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)
+
+Custom integration (domain `samsung_ac_local`) for **Samsung Air Conditioners** with **fully local control** via CoAP-over-DTLS.
+Everything stays in your LAN — no SmartThings cloud, no internet.
+
+It talks to Samsung AC units that expose the OCF device model (`oic.d.airconditioner`) on a local CoAP-over-DTLS interface,
+using the same vendor resources the official app uses (`x.com.samsung.da.*`).
+
 - [Features](#features)
 - [Installation](#installation)
 - [Setup](#setup)
-- [Devices and entities](#devices-intities)
+- [Devices and entities](#devices-and-entities)
 - [How it works](#how-it-works)
 - [Development](#development)
- 
+
 ## Features
- 
+
 | Feature | Description |
 |------------|-------------|
-| **Local Control** | Send HVAC mode and temperature commands directly over your LAN. |
-| **State Sync** | The integration monitors the device state and updates Home Assistant automatically. |
-| **Secure** | Uses DTLS (Datagram Transport Layer Security) to ensure all communication is encrypted. |
-| **Discovery** | Automatically discovers the proper secure CoAP port on the device. |
- 
+| **Local Control** | HVAC mode, target temperature, fan speed, swing and preset modes — all over your LAN. |
+| **State Sync** | Polls the device's OCF resources every 30 s and keeps Home Assistant in sync. |
+| **Secure** | CoAP-over-DTLS with client certificate authentication; all communication is encrypted. |
+| **Live Setup Validation** | The config flow performs a real DTLS handshake before saving anything, and falls back to alternate Samsung ports (49155/49153) automatically. |
+| **Resilient** | Broken DTLS sessions are transparently reconnected and retried once; per-resource failures keep the last known values. |
+
 > **Warning: you are changing the settings of a real device.**
 > Every command sent via the integration is a live instruction. A wrong command or setting can affect
 > your device behavior. Change only what you understand, and consider monitoring the device status.
- 
+
 ## Installation
- 
+
 ### HACS (custom repository)
- 
+
 1. Open **HACS** in Home Assistant.
 2. Three dots (top and right), **Custom repositories**.
 3. Repository: `https://github.com/WieserJulian/SamsungClimate`, Type: **Integration**, **Add**.
 4. Search for **Samsung AC Local** in HACS, open it, **Download**.
 5. **Restart Home Assistant.**
 6. Continue with [Setup](#setup).
- 
+
 ### Manual
- 
+
 1. Copy the folder `custom_components/samsung_ac_local` of this repository to `<your HA config>/custom_components/samsung_ac_local`.
 2. Restart Home Assistant.
- 
-Requires Home Assistant 2025.1.0 or newer. No extra Python packages are needed.
- 
+
+Requires Home Assistant 2025.1.0 or newer. The Python dependencies (`smartthings-local`, `cbor2`)
+are declared in the integration manifest and installed by Home Assistant automatically.
+
 ## Setup
- 
-**Settings, Devices & services, Add integration, \"Samsung AC Local\".**
- 
+
+**Settings, Devices & services, Add integration, "Samsung AC Local".**
+
 | Field | Value |
 |-------|-------|
-| Host | IP address of the Samsung AC |
-| Cert PEM | Path or content of the client certificate |
-| Key PEM | Path or content of the client key |
- 
+| Host | IP address of the Samsung AC (e.g. `192.168.1.125`) |
+| Port | CoAP-over-DTLS port (default `49154`; `49155`/`49153` are tried automatically) |
+| Client certificate | Path to the client certificate PEM, relative to your HA config dir (e.g. `certs/client_fullchain.pem`) |
+| Client key | Path to the client key PEM, relative to your HA config dir (e.g. `certs/client.key`) |
+
+The connection details are verified with a live DTLS handshake while the form is still open, so a
+wrong host, port or certificate is rejected immediately instead of producing a broken entry.
+
 ### What happens on the first start
- 
-1. The integration attempts to connect to the device using the provided certificates.
-2. It performs a discovery process to find the correct secure CoAP port.
-3. It monitors the device properties (temperature, mode) via the discovered URI.
- 
+
+1. The integration reads the certificate and key files and connects to the AC over DTLS.
+2. It verifies the device really is an air conditioner (`oic.d.airconditioner`) and registers it
+   in the device registry with its name, model and serial number.
+3. A coordinator starts polling the AC's resources and creates the climate entity.
+
 ## Devices and entities
- 
+
 ### Devices
- 
+
 | Device | Example | Contains |
 |--------|---------|----------|
-| **Samsung AC** | `Samsung AC` | Temperature, HVAC mode, and other properties exposed by the device. |
-|--------|---------|----------|
- 
-### Real entity ids
- 
+| **Samsung AC** | `Samsung Room A/C` | One climate entity, named after the device. |
+
+### Entities
+
 | Entity | What it is |
 |--------|------------|
-| `sensor.samsung_ac_...` | Temperature sensor (read-only) |
-| `climate.samsung_ac_...` | Climate entity (controllable) |
-| `switch.samsung_ac_...` | Power/On-Off state |
- 
+| `climate.samsung_ac_...` | Climate entity: on/off, HVAC mode (auto/cool/dry/fan/heat), target temperature, fan speed, swing, presets. |
+
 ## How it works
- 
-- **Local Communication over CoAP.** The integration uses the CoAP protocol to communicate with the device. 
-- **Secure DTLS.** All communication is encrypted using the provided DTLS certificates.
-- **State Synchronization.** The integration polls the device properties and updates the Home Assistant entity state.
-- **Direct Control.** Commands are sent directly to the device's property endpoints (e.g., `/device/0/properties/target_temperature`).
- 
+
+- **CoAP-over-DTLS.** The integration uses the `smartthings-local` library to open an encrypted
+  DTLS 1.2 session to the AC (port 49154 by default) and exchanges CoAP requests/responses.
+- **Samsung OCF resources.** State and commands live in the device's vendor resources:
+  `/power/vs/0`, `/mode/vs/0`, `/mode/convenient/vs/0`, `/temperatures/vs/0`,
+  `/wind/strength/vs/0` and `/wind/direction/vs/0`.
+- **State synchronization.** A `DataUpdateCoordinator` reads all resources every 30 seconds;
+  individual failures keep the last known values instead of marking the entity unavailable.
+- **Direct control.** Climate commands are written back as CBOR bodies to the same resources,
+  e.g. turning the AC off posts `{"x.com.samsung.da.power": "Off"}` to `/power/vs/0`.
+
 ## Development
- 
+
 ```bash
 pip install -r requirements_test.txt
 PYTHONPATH=. pytest
 ```
- 
-The project is configured with `ruff` for linting and `pytest` for testing.
- 
+
+The project is configured with `ruff` for linting and `pytest` for testing (100% coverage required).
+
 ## Disclaimer and license
- 
+
 This is an independent community project. It is **not affiliated with, endorsed by or supported by Samsung**. You use it at your own risk.
- 
+
 Licensed under the [MIT License](LICENSE).

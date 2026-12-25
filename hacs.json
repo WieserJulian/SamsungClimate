@@ -2,5 +2,6 @@
   "name": "Samsung AC Local",
   "documentation": "https://github.com/WieserJulian/SamsungClimate",
   "readme": "README.md",
-  "version": "0.1.1"
+  "homeassistant": "2025.1.0",
+  "version": "0.2.0"
 }
