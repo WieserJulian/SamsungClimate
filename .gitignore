@@ -29,3 +29,4 @@ pip-delete-this-directory.txt
 .ipynb_checkpoints
 .idea/
 .vscode/
+certs/
