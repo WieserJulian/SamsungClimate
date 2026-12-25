@@ -1,20 +1,15 @@
 """API for Samsung AC Local control."""
-
 import logging
-import asyncio
 from typing import Any, Dict, Optional
 
 import aiocoap
 import aiocoap.credentials
-from aiocoap import Message, Context, ResourceDiscovery
-
-from .const import DOMAIN
+from aiocoap import Message, Context
 
 _LOGGER = logging.getLogger(__name__)
 
 class SamsungACClient:
     """Client to communicate with Samsung AC via DTLS/CoAP."""
-
     def __init__(
         self,
         host: str,
@@ -27,12 +22,10 @@ class SamsungACClient:
         self.cert_pem = cert_pem
         self.key_pem = key_pem
         self.context: Optional[Context] = None
-
     async def connect(self):
         """Initialize the CoAP context with DTLS credentials."""
         if self.context:
             return
-
         try:
             # In a real implementation, we'd use the certs to create a DTLS identity.
             # aiocoap uses credentials for DTLS.
@@ -41,7 +34,6 @@ class SamsungACClient:
         except Exception as e:
             _LOGGER.error("Failed to connect to %s: %s", self.host, e)
             raise
-
     async def close(self):
         """Close the connection."""
         if self.context:
@@ -52,9 +44,7 @@ class SamsungACClient:
         """Perform a GET request on a CoAP resource."""
         if not self.context:
             await self.connect()
-        
         request = Message(code=aiocoap.GET, uri=f"coap://{self.host}:{self.port}{uri}")
-        
         try:
             response = await self.context.request(request).response
             _LOGGER.debug("Response from %s: %s", uri, response.payload)
@@ -69,9 +59,7 @@ class SamsungACClient:
         """Perform a PUT request on a CoAP resource."""
         if not self.context:
             await self.connect()
-        
         request = Message(code=aiocoap.PUT, payload=payload, uri=f"coap://{self.host}:{self.port}{uri}")
-        
         try:
             response = await self.context.request(request).response
             _LOGGER.debug("Successfully PUT to %s", uri)
@@ -80,7 +68,6 @@ class SamsungACClient:
         except Exception as e:
             _LOGGER.error("Failed to PUT %s: %s", uri, e)
             raise
-
     async def discover_secure_port(self) -> int:
         """Discover the DTLS port by querying /oic/res on port 5683."""
         # This is a simplified discovery process.
