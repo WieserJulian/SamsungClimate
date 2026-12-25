@@ -1,9 +1,9 @@
 """API for Samsung AC Local control."""
+import json
 import logging
 from typing import Any, Dict, Optional
 
 import aiocoap
-import aiocoap.credentials
 from aiocoap import Message, Context
 
 _LOGGER = logging.getLogger(__name__)
@@ -14,8 +14,8 @@ class SamsungACClient:
         self,
         host: str,
         port: int,
-        cert_pem: str,
-        key_pem: str,
+        cert_pem: Optional[str] = None,
+        key_pem: Optional[str] = None,
     ):
         self.host = host
         self.port = port
@@ -49,7 +49,6 @@ class SamsungACClient:
             response = await self.context.request(request).response
             _LOGGER.debug("Response from %s: %s", uri, response.payload)
             # Assuming JSON response for simplicity
-            import json
             return json.loads(response.payload.decode("utf-8"))
         except Exception as e:
             _LOGGER.error("Failed to GET %s: %s", uri, e)
@@ -63,7 +62,6 @@ class SamsungACClient:
         try:
             response = await self.context.request(request).response
             _LOGGER.debug("Successfully PUT to %s", uri)
-            import json
             return json.loads(response.payload.decode("utf-8")) if response.payload else {}
         except Exception as e:
             _LOGGER.error("Failed to PUT %s: %s", uri, e)

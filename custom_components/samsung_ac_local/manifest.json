@@ -1,12 +1,11 @@
 {
   "domain": "samsung_ac_local",
   "name": "Samsung AC Local",
-  "version": "0.1.0",
-  "description": "Local control of Samsung OCF air conditioners via DTLS/CoAP",
-  "documentation": "https://github.com/user/samsung_ac_local",
-  "codeowners": ["@user"],
+  "version": "0.1.1",
+  "documentation": "https://github.com/WieserJulian/SamsungClimate",
+  "codeowners": ["@WieserJulian"],
   "dependencies": [],
-  "requirements": ["aiocoap[dtls]>=0.5.0"],
+  "requirements": ["aiocoap>=0.4.15"],
   "iot_class": "local_polling",
   "config_flow": true
 }

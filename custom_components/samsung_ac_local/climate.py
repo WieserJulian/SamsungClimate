@@ -1,68 +1,57 @@
 """Climate entity for Samsung AC Local."""
 
 import logging
-from homeassistant.components.climate import ClimateEntity
 from typing import Any
-from homeassistant.const import (
-    STATE_OFF,
-    DEVICE_CLASS_AC,
-    TEMPERATURE_UNIT_CELSIUS,
-)
 
-from .const import DOMAIN, MODE_OFF, URI_PROPERTY
+from homeassistant.components.climate import ClimateEntity, HVACMode
+from homeassistant.const import UnitOfTemperature
+
 from .api import SamsungACClient
+from .const import DOMAIN, URI_PROPERTY
 
 _LOGGER = logging.getLogger(__name__)
 
-async def async_setup_entry(hass, entry, async_add_entities):
+SUPPORTED_MODES = [
+    HVACMode.OFF,
+    HVACMode.AUTO,
+    HVACMode.COOL,
+    HVACMode.DRY,
+    HVACMode.FAN_ONLY,
+    HVACMode.HEAT,
+]
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:
     """Set up climate entities."""
     client = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([SamsungACClimate(client, entry.title)])
+    async_add_entities([SamsungACClimate(client, entry.entry_id, entry.title)])
+
 
 class SamsungACClimate(ClimateEntity):
     """Samsung AC Climate entity."""
 
-    def __init__(self, client: SamsungACClient, name: str):
+    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_hvac_modes = SUPPORTED_MODES
+
+    def __init__(self, client: SamsungACClient, entry_id: str, name: str) -> None:
+        """Initialize the entity."""
         self._client = client
-        self._name = name
-        self._state = STATE_OFF
+        self._attr_name = name
+        self._attr_unique_id = f"{entry_id}-climate"
+        self._hvac_mode = HVACMode.OFF
         self._target_temperature = 24.0
-        self._hvac_mode = MODE_OFF
-        self._temperature_unit = TEMPERATURE_UNIT_CELSIUS
 
     @property
-    def name(self) -> str:
-        return self._name
-
-    @property
-    def hvac_mode(self) -> str:
+    def hvac_mode(self) -> HVACMode:
+        """Return the current HVAC mode."""
         return self._hvac_mode
-
-    @hvac_mode.setter
-    def hvac_mode(self, mode: str) -> None:
-        self._hvac_mode = mode
 
     @property
     def target_temperature(self) -> float:
+        """Return the target temperature."""
         return self._target_temperature
 
-    @target_temperature.setter
-    def target_temperature(self, temperature: float) -> None:
-        self._target_temperature = temperature
-
-    @property
-    def temperature_unit(self) -> str:
-        return self._temperature_unit
-
-    @property
-    def device_class(self) -> str:
-        return DEVICE_CLASS_AC
-
-    @property
-    def is_available(self) -> bool:
-        return True
-
-    async def async_set_hvac_mode(self, hvac_mode: str) -> None:
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set HVAC mode."""
         try:
             payload = f'{{"hvac_mode": "{hvac_mode}"}}'.encode("utf-8")
