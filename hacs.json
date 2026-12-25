@@ -1,6 +1,6 @@
 {
   "name": "Samsung AC Local",
-  "documentation": "https://github.com/wiju/HomeAssistant/tree/main/samsung",
+  "documentation": "https://github.com/WieserJulian/SamsungClimate",
   "readme": "README.md",
-  "version": "1.0.0"
+  "version": "0.1.1"
 }
