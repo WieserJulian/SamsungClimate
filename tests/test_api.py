@@ -52,5 +52,5 @@ async def test_put_resource_failure():
     client = SamsungACClient("192.168.1.100", 49154)
     client.context = mock_context
 
-    with pytest.raises(Exception)
-    await client.put_resource("/device/0/properties/target_temperature", b'{"target_temperature": 25}')
+    with pytest.raises(Exception):
+        await client.put_resource("/device/0/properties/target_temperature", b'{"target_temperature": 25}')

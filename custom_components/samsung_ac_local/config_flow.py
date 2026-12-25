@@ -1,7 +1,6 @@
 """Config flow for Samsung AC Local."""
 
 from homeassistant import config_entries
-from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as vol
 
 from .const import DOMAIN

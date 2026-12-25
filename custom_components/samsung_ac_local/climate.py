@@ -1,19 +1,13 @@
 """Climate entity for Samsung AC Local."""
 
 import logging
-from datetime import timedelta
-from typing import Any
-
-from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import (
-    CONF_TEMPERATURE,
     STATE_OFF,
     DEVICE_CLASS_AC,
     TEMPERATURE_UNIT_CELSIUS,
 )
-from homeassistant.helpers import restore_state
 
-from .const import DOMAIN, MODE_OFF, MODE_COOL, MODE_HEAT, MODE_AUTO, MODE_DRY, MODE_FAN, URI_PROPERTY
+from .const import DOMAIN, MODE_OFF, URI_PROPERTY
 from .api import SamsungACClient
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,17 +88,14 @@ class SamsungACClimate(ClimateEntity):
             # Fetch the current state from the device properties
             response = await self._client.get_resource(URI_PROPERTY)
             _LOGGER.debug("Received update from device: %s", response)
-            
             # Update the entity state from the response
             if "target_temperature" in response:
                 try:
                     self._target_temperature = float(response["target_temperature"])
                 except (TypeError, ValueError):
                     pass
-            
             if "hvac_mode" in response:
                 self._hvac_mode = response["hvac_mode"]
-            
         except Exception as e:
             _LOGGER.error("Failed to update device state: %s", e)
             # We don't want to crash the whole update cycle if one property fails

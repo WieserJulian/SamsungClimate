@@ -1,4 +1,3 @@
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +18,6 @@ def generate_certs(out_dir="./certs"):
 
     key_file = out_path / "client.key"
     cert_file = out_path / "client_fullchain.pem"
-    
     print(f"Generating certificates in {out_path.resolve()}")
 
     # 1. Generate RSA 2048-bit private key
@@ -62,7 +60,6 @@ DNS.1 = {CLIENT_UUID}
     print("\nSuccess!")
     print(f"Private Key: {key_file.resolve()}")
     print(f"Certificate: {cert_file.resolve()}")
-    
     # Show the subject to verify
     subj = run_command(['openssl', 'x509', '-noout', '-subject', '-in', str(cert_file)])
     print(f"Subject: {subj.strip()}")
